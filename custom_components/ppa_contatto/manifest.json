@@ -2,13 +2,14 @@
   "domain": "ppa_contatto",
   "name": "PPA Contatto",
   "codeowners": [
+    "@halissonribeiro",
     "@tarikbc"
   ],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/tarikbc/ha-ppa-contatto",
+  "documentation": "https://github.com/halissonribeiro/ha-ppacontato",
   "iot_class": "cloud_push",
-  "issue_tracker": "https://github.com/tarikbc/ha-ppa-contatto/issues",
+  "issue_tracker": "https://github.com/halissonribeiro/ha-ppacontato/issues",
   "requirements": [],
   "version": "1.6.0"
 }

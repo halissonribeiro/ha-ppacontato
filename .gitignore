@@ -92,4 +92,4 @@ test_api_settings.py
 # Development files
 scratch/
 temp/
-*.tmp 
+*.tmp ppa_contatto.zip

@@ -301,11 +301,11 @@ curl 'https://api.ppacontatto.com.br/device/SERIAL/reports?page=0&total=10' \
 python3 build_release.py
 ```
 
-O script mostra a versão atual, atualiza o `manifest.json`, gera o zip compatível com o HACS, cria commit e tag,
-e publica a release no GitHub com o zip anexado.
+O script mostra a versão atual, atualiza o `manifest.json`, cria commit e tag e publica a release no GitHub.
 
-> **Importante**: no zip, os arquivos da integração precisam ficar na raiz, não dentro de uma subpasta. O HACS
-> espera encontrá-los direto ao descompactar.
+> **Observação**: o `hacs.json` não usa `zip_release`. O HACS baixa a pasta `custom_components/ppa_contatto`
+> direto da última release (ou do branch `main`, se não houver release). Por isso a instalação funciona mesmo
+> sem nenhuma release publicada.
 
 ## Contribuindo
 

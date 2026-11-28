@@ -2,7 +2,5 @@
   "name": "PPA Contatto",
   "hacs": "1.6.0",
   "homeassistant": "2023.4.0",
-  "render_readme": true,
-  "zip_release": true,
-  "filename": "ppa_contatto.zip"
+  "render_readme": true
 }

@@ -1,41 +1,31 @@
-# PPA Contatto Integration for Home Assistant
+# Integração PPA Contatto para Home Assistant
 
-Control your PPA Contatto gates and relays directly from Home Assistant!
+Controle seus portões e relés PPA Contatto direto pelo Home Assistant.
 
-## Features
+Versão melhorada por [@halissonribeiro](https://github.com/halissonribeiro), baseada no projeto original de
+**Tarik Caramanico** ([tarikbc/ha-ppa-contatto](https://github.com/tarikbc/ha-ppa-contatto)).
 
-🚪 **Gate Control** - Open/close gates remotely via cover entities
-🔌 **Door Control** - Control doors via relay with configurable duration
-📊 **Status Monitoring** - Real-time status updates
-👤 **Activity Tracking** - See who performed actions and when
-⚙️ **Device Configuration** - Customize names, notifications, and behavior
-🎛️ **Relay Duration** - Set momentary pulse or on/off switch mode
+## Funcionalidades
 
-## What you get
+🚪 **Portão** - abrir e fechar separados e seguros, com o estado real do portão
+🔌 **Porta** - controle pelo relé, com duração configurável
+🟢 **Online/offline** - sensor de conectividade em tempo real
+📊 **Status em tempo real** - atualizações instantâneas via WebSocket
+👤 **Atividade** - veja quem fez cada ação e quando
+🛠️ **Diagnóstico** - versão do firmware e modelo do controlador
+⚙️ **Configuração** - nomes, notificações, visibilidade e duração do relé
 
-- **Cover Entities**: Control gates and doors (open/close actions)
-- **Switch Entities**: Configure device settings (favorites, notifications, visibility)
-- **Sensor Entities**: Monitor status and activity history
-- **Number Entities**: Configure relay pulse duration
-- **Text Entities**: Customize device names
+## Requisitos
 
-## Requirements
+- Conta PPA Contatto (e-mail e senha)
+- Dispositivo PPA Contatto compatível
+- Home Assistant 2023.4.0 ou mais novo
 
-- PPA Contatto account with email/password
-- PPA Contatto compatible devices
-- Home Assistant 2023.4.0 or newer
+## Configuração rápida
 
-## Quick Setup
+1. Instale pelo HACS (repositório personalizado) ou manualmente
+2. Reinicie o Home Assistant
+3. Adicione a integração "PPA Contatto" em **Configurações** → **Dispositivos e serviços**
+4. Informe seu e-mail e senha
 
-1. Add integration through HACS or manually
-2. Enter your PPA Contatto email and password
-3. Devices are automatically discovered
-4. Start automating your gates and relays!
-
-## Professional Integration
-
-This integration provides the same functionality as the official PPA Contatto mobile app, with additional automation capabilities through Home Assistant.
-
----
-
-**Brazilian gate control, automated! 🇧🇷**
+Esta integração não é oficial nem tem suporte da PPA.

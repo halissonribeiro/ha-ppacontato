@@ -1,162 +1,149 @@
-# PPA Contatto Home Assistant Integration
+# Integração PPA Contatto para Home Assistant
 
-> **Fork notice / Aviso de fork**
->
-> This repository is a fork of [tarikbc/ha-ppa-contatto](https://github.com/tarikbc/ha-ppa-contatto),
-> created and maintained by **Tarik Caramanico** ([@tarikbc](https://github.com/tarikbc)).
-> All credit for the original reverse-engineering and implementation goes to him.
-> The original git history is preserved here, and the code remains under the original
-> [LICENSE](LICENSE) (MIT + usage restriction), whose copyright notice must be kept.
+> **Versão melhorada por [@halissonribeiro](https://github.com/halissonribeiro)**
 >
 > Este repositório é um fork de [tarikbc/ha-ppa-contatto](https://github.com/tarikbc/ha-ppa-contatto),
-> criado por **Tarik Caramanico**. O histórico original foi preservado e o código continua sob a
-> [LICENÇA](LICENSE) original.
+> criado por **Tarik Caramanico** ([@tarikbc](https://github.com/tarikbc)). Todo o crédito pela engenharia
+> reversa original e pela implementação base é dele. O histórico git original foi preservado e o código
+> continua sob a [LICENÇA](LICENSE) original (MIT + restrição de uso), cujo aviso de copyright deve ser mantido.
+>
+> As melhorias deste fork foram feitas por **Halisson Ribeiro** ([@halissonribeiro](https://github.com/halissonribeiro)).
+> Veja a seção [O que este fork adiciona](#o-que-este-fork-adiciona).
 
 [![GitHub Release][releases-shield]][releases]
 [![GitHub Activity][commits-shield]][commits]
-[![Project Maintenance][maintenance-shield]][user_profile]
+[![Mantenedor][maintenance-shield]][user_profile]
 
 <img src="https://brands.home-assistant.io/ppa_contatto/icon.png" alt="PPA Contatto" width="200" align="right">
 
-A custom Home Assistant integration for PPA Contatto gate and relay controllers.
+Integração personalizada do Home Assistant para portões e relés (controladores de acesso) **PPA Contatto**.
 
-> **✅ Installation Note**: This integration is now available in the official Home Assistant Community Store (HACS)! You can install it directly through HACS or manually if you prefer.
+## O que este fork adiciona
 
-## Features
+Melhorias feitas por [@halissonribeiro](https://github.com/halissonribeiro) em relação ao projeto original:
 
-- **Authentication**: Secure login using email and password with automatic token refresh
-- **Real-time Updates**: WebSocket connection for instant gate/relay state changes (no polling delay!)
-- **Smart Token Management**: Automatic JWT token refresh with 500 error handling for expired tokens
-- **Device Discovery**: Automatically discovers all available gates and relays
-- **Cover Control**: Control gates and doors through Home Assistant cover entities (open/close)
-- **Enhanced Status**: Real-time status from device reports for maximum accuracy
-- **Activity History**: Track who performed actions and when
-- **Multiple Entity Types**: Covers for control + sensors for monitoring + switches for configuration
-- **Device Information**: View device details like serial number, version, MAC address
-- **Device Configuration**: Configure device settings, names, notifications, and relay behavior
-- **Relay Duration Control**: Set relay duration (momentary button) or switch mode (on/off toggle)
-- **Professional Branding**: Displays official PPA Contatto logo and branding in device info
+- **Sensor online/offline**: novo `binary_sensor` de conectividade, atualizado em tempo real pelos eventos
+  `device/connected` e `device/disconnected` do WebSocket. Quando o dispositivo cai, os covers de portão e porta
+  também ficam indisponíveis, em vez de mostrar um estado antigo.
+- **Estado real do portão**: a posição vem do status ao vivo do dispositivo (REST `/devices` + eventos
+  `device/status`), a mesma fonte usada pelo app Contatto. O histórico de relatórios fica só como reserva.
+- **Abrir e fechar separados e seguros**: o hardware PPA tem um único comando de "pulso" (toggle). A integração só
+  envia o pulso quando a posição atual é diferente da pedida. Assim, `abrir` num portão já aberto não faz nada
+  (nunca fecha quando você pediu para abrir). Se a posição for desconhecida, o comando é recusado em vez de adivinhar.
+- **Sensores de diagnóstico**: versão do firmware e modelo do controlador.
 
-## Installation
+## Funcionalidades
 
-### HACS Installation (Recommended)
+- **Autenticação**: login com e-mail e senha, com renovação automática do token
+- **Atualizações em tempo real**: conexão WebSocket para mudanças instantâneas de portão/relé (sem atraso de polling)
+- **Gerenciamento de token**: renovação automática do JWT, inclusive tratando erro 500 de token expirado
+- **Descoberta de dispositivos**: encontra automaticamente todos os portões e relés da sua conta
+- **Controle por cover**: abra e feche portões e portas pelas entidades `cover` do Home Assistant
+- **Conectividade**: sensor online/offline por dispositivo
+- **Histórico de atividade**: veja quem fez cada ação e quando
+- **Informações do dispositivo**: número de série, firmware, modelo, endereço MAC
+- **Configuração do dispositivo**: nomes, notificações, visibilidade e comportamento do relé
+- **Duração do relé**: modo pulso (botão momentâneo) ou modo liga/desliga
 
-This integration is now available in the official Home Assistant Community Store (HACS):
+## Instalação
 
-1. Ensure [HACS](https://hacs.xyz/) is installed
-2. Go to **HACS** → **Integrations**
-3. Click the **+** button and search for "PPA Contatto"
-4. Install the integration
-5. Restart Home Assistant
-6. Go to **Settings** → **Devices & Services** → **Add Integration**
-7. Search for "PPA Contatto" and configure with your credentials
+> **Importante**: este fork usa o mesmo domínio (`ppa_contatto`) da integração original. Se você já tem a versão
+> do Tarik instalada, remova-a antes de instalar esta.
 
-### Manual Installation (Alternative)
+### Via HACS (repositório personalizado)
 
-If you prefer to install manually:
+1. Tenha o [HACS](https://hacs.xyz/) instalado
+2. No HACS, abra o menu (⋮) → **Repositórios personalizados**
+3. Adicione `https://github.com/halissonribeiro/ha-ppacontato` com a categoria **Integração**
+4. Procure por "PPA Contatto" e instale
+5. Reinicie o Home Assistant
+6. Vá em **Configurações** → **Dispositivos e serviços** → **Adicionar integração**
+7. Procure por "PPA Contatto" e informe suas credenciais
 
-1. Download the latest release from [GitHub Releases](https://github.com/tarikbc/ha-ppa-contatto/releases)
-2. Extract the `custom_components/ppa_contatto` folder to your Home Assistant `custom_components` directory
-   - Your path should look like: `config/custom_components/ppa_contatto/`
-3. Restart Home Assistant
-4. Go to **Settings** → **Devices & Services** → **Add Integration**
-5. Search for "PPA Contatto" and select it
-6. Enter your PPA Contatto email and password
+### Instalação manual
 
-## Configuration
+1. Baixe este repositório (botão **Code** → **Download ZIP**) ou a última release, se houver
+2. Copie a pasta `custom_components/ppa_contatto` para o diretório `custom_components` do seu Home Assistant
+   - O caminho deve ficar assim: `config/custom_components/ppa_contatto/`
+3. Reinicie o Home Assistant
+4. Vá em **Configurações** → **Dispositivos e serviços** → **Adicionar integração**
+5. Procure por "PPA Contatto" e informe o e-mail e a senha da sua conta PPA Contatto
 
-### Through the UI
+## Configuração
 
-1. Navigate to **Configuration** → **Integrations**
-2. Click the **+** button to add a new integration
-3. Search for "PPA Contatto"
-4. Enter your credentials:
-   - **Email**: Your PPA Contatto account email
-   - **Password**: Your PPA Contatto account password
+A configuração é feita apenas pela interface (não há suporte a YAML). Ao adicionar a integração, informe:
 
-### Manual Configuration (Not Recommended)
+- **E-mail**: o e-mail da sua conta PPA Contatto
+- **Senha**: a senha da sua conta PPA Contatto
 
-This integration supports configuration through the UI only. Manual YAML configuration is not supported.
+## Uso
 
-## Usage
+> **Observação**: troque `abc12345` pelo número de série do seu dispositivo. A integração descobre os dispositivos
+> pela API e cria as entidades usando o número de série.
 
-### Covers (Main Control)
+### Covers (controle principal)
 
-The integration creates cover entities for each gate and door that is configured to be shown in your PPA Contatto account:
+A integração cria uma entidade `cover` para cada portão e porta marcados como visíveis na sua conta:
 
-- **Gate covers**: Control gate opening/closing (e.g., `cover.abc12345_gate`) - Gates may stay open for extended periods
-  - **Separate open and close**: the PPA hardware has a single toggle command, so the integration only sends it when the gate's known position differs from the requested one. `cover.open_cover` on an open gate (or `cover.close_cover` on a closed gate) does nothing, so it never closes when you asked to open. If the position is unknown, the command is refused instead of guessing.
-  - **Position source**: the device's live status (REST `/devices` plus real-time `device/status` pushes), the same source as the Contatto app. The report log is only a fallback.
-- **Door covers**: Control doors via relay (e.g., `cover.abc12345_door`) - Behavior depends on relay duration setting:
-  - **Momentary mode** (positive duration): Acts like a button press, shows "opening" during activation
-  - **Toggle mode** (-1 duration): Acts as on/off switch, door stays open/closed until toggled
+- **Portão** (`cover.abc12345_gate`): abre e fecha o portão. Portões podem ficar abertos por bastante tempo.
+  - **Abrir e fechar separados**: o comando só é enviado quando a posição conhecida é diferente da pedida.
+    `cover.open_cover` num portão aberto (ou `cover.close_cover` num portão fechado) não faz nada. Com a posição
+    desconhecida, o comando é recusado.
+  - **Origem da posição**: status ao vivo do dispositivo (REST `/devices` + eventos `device/status`), igual ao app.
+- **Porta** (`cover.abc12345_door`): controla a porta pelo relé. O comportamento depende da duração do relé:
+  - **Modo pulso** (duração positiva): funciona como um botão e mostra "abrindo" durante o acionamento
+  - **Modo liga/desliga** (duração `-1`): a porta fica aberta ou fechada até o próximo acionamento
 
-### Configuration Switches
+### Conectividade (binary sensor)
 
-Additional switches for device configuration:
+- **Online** (`binary_sensor.abc12345_online`, diagnóstico): indica se o controlador está conectado à nuvem PPA
+  - Atualizado em tempo real pelos eventos `device/connected` e `device/disconnected` do WebSocket
+  - Os covers de portão e porta ficam indisponíveis assim que o dispositivo fica offline
 
-- **Favorite toggle**: Mark/unmark device as favorite (`switch.abc12345_favorite`)
-- **Notifications toggle**: Enable/disable notifications (`switch.abc12345_notifications`)
-- **Visibility toggles**: Show/hide gate or relay entities (`switch.abc12345_gate_visible`, `switch.abc12345_relay_visible`)
+### Sensores
 
-### Connectivity (Binary Sensor)
+- **Última ação** (`sensor.abc12345_last_action`): data e hora da atividade mais recente
+- **Último usuário** (`sensor.abc12345_last_user`): nome de quem fez a última ação
+- **Status do portão** (`sensor.abc12345_gate_status`): status atual do portão, com histórico
+- **Status do relé** (`sensor.abc12345_relay_status`): status atual do relé, com histórico
 
-- **Online**: Whether the controller is connected to the PPA Contatto cloud (`binary_sensor.abc12345_online`, diagnostic)
-  - Updated in real time from the `device/connected` and `device/disconnected` WebSocket events
-  - Gate and door covers also become unavailable as soon as the device goes offline
+### Sensores de diagnóstico
 
-### Sensors
+- **Firmware** (`sensor.abc12345_firmware`): versão do firmware do controlador
+- **Modelo** (`sensor.abc12345_model`): modelo de hardware do controlador
 
-Additional sensors provide detailed monitoring information:
+### Switches de configuração
 
-- **Last Action**: Timestamp of the most recent activity (`sensor.abc12345_last_action`)
-- **Last User**: Name of the user who performed the last action (`sensor.abc12345_last_user`)
-- **Gate Status**: Current gate status with history (`sensor.abc12345_gate_status`)
-- **Relay Status**: Current relay status with history (`sensor.abc12345_relay_status`)
+- **Favorito** (`switch.abc12345_favorite`): marca ou desmarca o dispositivo como favorito
+- **Notificações** (`switch.abc12345_notifications`): ativa ou desativa notificações
+- **Visibilidade** (`switch.abc12345_gate_visible`, `switch.abc12345_relay_visible`): mostra ou oculta portão e relé
 
-### Diagnostic Sensors
+### Entidades numéricas
 
-- **Firmware**: Controller firmware version (`sensor.abc12345_firmware`)
-- **Model**: Controller hardware model (`sensor.abc12345_model`)
+- **Duração do relé** (`number.abc12345_relay_duration`), em milissegundos:
+  - `-1` para modo liga/desliga (o relé fica ligado até ser desligado)
+  - Qualquer valor positivo (ex.: `1000`) para modo pulso, com essa duração
+  - Faixa: -1 a 30000 ms (máximo de 30 segundos). Padrão: 1000 ms (pulso de 1 segundo)
 
-### Number Entities
+### Entidades de texto
 
-Configuration entities for hardware behavior:
+- Nomes personalizados para o portão e o relé
 
-- **Relay Duration**: Control relay pulse duration in milliseconds (`number.abc12345_relay_duration`)
-  - Set to `-1` for on/off switch mode (relay stays on until turned off)
-  - Set to any positive value (e.g., `1000`) for momentary button mode (relay pulses for that duration)
-  - Range: -1 to 30000 milliseconds (30 seconds max)
-  - Default: 1000ms (1 second pulse)
+### Atributos das entidades
 
-### Configuration Entities
+- **Básico**: ID do dispositivo, endereço MAC, versão do firmware, papel do usuário
+- **Status**: status atual e último status dos relatórios
+- **Atividade**: horário e usuário da última ação
 
-Device settings and preferences:
-
-- **Text Entities**: Custom device names for gates and relays
-- **Switch Entities**: Enable/disable favorites, notifications, and visibility settings
-
-> **Note**: Replace `abc12345` with your actual device serial number. The integration automatically discovers your devices from the API and creates entities using their serial numbers.
-
-### Device Information
-
-Each entity provides comprehensive attributes:
-
-- **Basic Info**: Device ID, MAC Address, Firmware Version, User Role
-- **Status**: Current and latest status from reports
-- **Activity**: Last action timestamp and user
-- **Behavior**: Gates can stay open; relays are momentary buttons
-- **Comparison**: Both device status and report status for accuracy
-
-### Automation Examples
+### Exemplos de automação
 
 ```yaml
-# Open gate when arriving home
+# Abrir o portão ao chegar em casa
 automation:
-  - alias: "Open Gate on Arrival"
+  - alias: "Abrir portão na chegada"
     trigger:
       - platform: zone
-        entity_id: person.john_doe
+        entity_id: person.joao
         zone: zone.home
         event: enter
     action:
@@ -164,100 +151,100 @@ automation:
         target:
           entity_id: cover.abc12345_gate
 
-# Send notification when someone opens the gate
+# Avisar quando alguém usar o portão
 automation:
-  - alias: "Gate Activity Notification"
+  - alias: "Notificação de atividade no portão"
     trigger:
       - platform: state
         entity_id: sensor.abc12345_last_user
     action:
-      - service: notify.mobile_app_johns_phone
+      - service: notify.mobile_app_celular_do_joao
         data:
           message: >
-            Gate activity detected!
+            Atividade no portão!
             {{ states('sensor.abc12345_last_user') }}
-            performed an action at
+            fez uma ação às
             {{ states('sensor.abc12345_last_action') }}
 
-# Log relay activity with user information
+# Avisar quando o controlador ficar offline
 automation:
-  - alias: "Log Relay Activity"
+  - alias: "Portão offline"
     trigger:
       - platform: state
-        entity_id: sensor.abc12345_relay_status
+        entity_id: binary_sensor.abc12345_online
+        to: "off"
+        for: "00:05:00"
     action:
-      - service: logbook.log
+      - service: notify.mobile_app_celular_do_joao
         data:
-          name: "PPA Contatto"
-          message: >
-            Relay changed to {{ trigger.to_state.state }}
-            by {{ states('sensor.abc12345_last_user') }}
-          entity_id: sensor.abc12345_relay_status
+          message: "O controlador do portão está offline há 5 minutos."
 ```
 
-## API Endpoints
+## Endpoints da API
 
-The integration uses the following PPA Contatto API endpoints:
+A integração usa os seguintes endpoints da PPA Contatto:
 
-- **Authentication**: `https://auth.ppacontatto.com.br/login/password`
-- **Token Refresh**: `https://auth.ppacontatto.com.br/token/renew`
-- **Device List**: `https://api.ppacontatto.com.br/devices`
-- **Device Control**: `https://api.ppacontatto.com.br/device/hardware/{serial}`
-- **Device Reports**: `https://api.ppacontatto.com.br/device/{serial}/reports`
-- **Real-time Updates**: `wss://realtime.ppacontatto.com.br/socket.io/` (WebSocket)
+- **Autenticação**: `https://auth.ppacontatto.com.br/login/password`
+- **Renovação de token**: `https://auth.ppacontatto.com.br/token/renew`
+- **Lista de dispositivos**: `https://api.ppacontatto.com.br/devices`
+- **Controle do dispositivo**: `https://api.ppacontatto.com.br/device/hardware/{serial}`
+- **Relatórios do dispositivo**: `https://api.ppacontatto.com.br/device/{serial}/reports`
+- **Tempo real**: `wss://realtime.ppacontatto.com.br/socket.io/` (WebSocket)
 
-## WebSocket Protocol Details
+> O controlador é um ESP32 que só mantém conexão de saída com a nuvem PPA. Não existe controle local pela rede:
+> sem internet, nem o Home Assistant nem o app conseguem acionar o portão.
 
-The integration uses Socket.IO v4 protocol for real-time communication:
+## Detalhes do protocolo WebSocket
 
-- **Connection URL**: `wss://realtime.ppacontatto.com.br/socket.io/?auth=Bearer%20TOKEN`
-- **Transport**: Direct WebSocket connection with Socket.IO protocol parsing
-- **Event Names**: `device/status` (gate/relay state), `device/connected` and `device/disconnected` (device online/offline, payload `{"serial": "ABC12345"}`)
-- **Data Format**:
+A integração usa o protocolo Socket.IO v4 para comunicação em tempo real:
+
+- **URL de conexão**: `wss://realtime.ppacontatto.com.br/socket.io/?auth=Bearer%20TOKEN`
+- **Transporte**: conexão WebSocket direta, com interpretação manual do protocolo Socket.IO
+- **Eventos**: `device/status` (estado do portão/relé), `device/connected` e `device/disconnected`
+  (dispositivo online/offline, payload `{"serial": "ABC12345"}`)
+- **Formato dos dados** (`device/status`):
   ```json
   {
     "serial": "ABC12345",
     "status": {
-      "gate": "closed", // or "open"
-      "relay": "off" // or "on"
+      "gate": "closed", // ou "open"
+      "relay": "off" // ou "on"
     }
   }
   ```
-- **Ping Interval**: 25 seconds with 20-second timeout
-- **Handshake**: After initial connection ("0"), sends namespace request ("40")
-- **Keep-Alive**: Sends pong ("3") after every message once namespace is connected
-- **Reconnection**: Resilient auto-reconnection strategy:
-  - **Initial retries**: 5 attempts with 5-second delays
-  - **Exponential backoff**: After 5 failures, delays increase (5s → 10s → 20s → 40s → max 5min)
-  - **Never gives up**: Continues reconnecting indefinitely with smart backoff
-  - **Counter reset**: Retry counter resets after 5 minutes of stable connection
+- **Ping**: a cada 25 segundos, com timeout de 20 segundos
+- **Handshake**: após a conexão inicial ("0"), envia o pedido de namespace ("40")
+- **Keep-alive**: envia pong ("3") após cada mensagem, depois que o namespace conecta
+- **Reconexão**:
+  - **Tentativas iniciais**: 5 tentativas com 5 segundos de intervalo
+  - **Backoff exponencial**: depois de 5 falhas, o intervalo cresce (5s → 10s → 20s → 40s → máximo de 5 min)
+  - **Nunca desiste**: continua tentando indefinidamente
+  - **Reset do contador**: zera após 5 minutos de conexão estável
 
-When a gate or door state changes, the WebSocket immediately sends a `device/status` event with the new state, allowing Home Assistant entities to update instantly without polling delays.
+## Solução de problemas
 
-## Troubleshooting
+### Autenticação
 
-### Authentication Issues
+- **Credenciais inválidas**: confira o e-mail e a senha
+- **Token expirado**: a integração renova o token sozinha, não é preciso fazer nada
+- **Rede**: o Home Assistant precisa alcançar os servidores da PPA (API e WebSocket)
+- **Conta**: verifique se a conta está ativa e tem acesso ao dispositivo
 
-- **Invalid Credentials**: Double-check your email and password
-- **Token Expiration**: The integration automatically handles JWT token expiration - no manual intervention needed
-- **Network Issues**: Ensure Home Assistant can reach the PPA Contatto servers (both API and WebSocket endpoints)
-- **Account Issues**: Verify your account is active and has device access
+### Dispositivo não aparece
 
-### Device Not Appearing
+- Confira se o dispositivo está marcado como visível no app PPA Contatto
+- Verifique se o dispositivo está online e autorizado
+- Recarregue a integração se o dispositivo foi adicionado recentemente
 
-- Ensure the device is set to "show" in your PPA Contatto mobile app
-- Check that the device is online and authorized
-- Restart the integration if devices were recently added
+### Portão não obedece
 
-### Control Issues
-
-- Verify device is online and authorized
-- Check Home Assistant logs for specific error messages
-- Ensure your account has control permissions for the device
+- Verifique o sensor **Online**: se estiver offline, o comando não chega ao portão
+- Se a posição do portão estiver desconhecida, o comando é recusado de propósito (veja os logs)
+- Confira se sua conta tem permissão de controle no dispositivo
 
 ### Logs
 
-Enable debug logging for troubleshooting:
+Para ativar logs detalhados:
 
 ```yaml
 logger:
@@ -266,144 +253,91 @@ logger:
     custom_components.ppa_contatto: debug
 ```
 
-## Development
+## Desenvolvimento
 
-### Requirements
+### Requisitos
 
 - Python 3.9+
-- Home Assistant 2023.1+
-- aiohttp>=3.8.0 (includes WebSocket support)
+- Home Assistant 2023.4+
 
-### Setup Development Environment
-
-1. Clone this repository
-2. Install dependencies: `pip install -r requirements.txt`
-3. Copy to your Home Assistant `custom_components` directory
-4. Restart Home Assistant
-
-### Testing
-
-Test the integration with your PPA Contatto credentials:
+### Ambiente
 
 ```bash
-# Test authentication
+git clone https://github.com/halissonribeiro/ha-ppacontato.git
+cd ha-ppacontato
+```
+
+Copie `custom_components/ppa_contatto` para o `custom_components` do seu Home Assistant e reinicie.
+
+### Testes manuais da API
+
+```bash
+# Autenticação
 curl -X POST 'https://auth.ppacontatto.com.br/login/password' \
   -H 'Content-Type: application/json' \
-  -d '{"email":"your-email@example.com","password":"your-password"}'
+  -d '{"email":"seu-email@exemplo.com","password":"sua-senha"}'
 
-# Test token refresh (replace YOUR_REFRESH_TOKEN)
+# Renovação de token (troque SEU_REFRESH_TOKEN)
 curl -X POST 'https://auth.ppacontatto.com.br/token/renew' \
   -H 'Content-Type: application/json' \
-  -d '{"refreshToken":"YOUR_REFRESH_TOKEN"}'
+  -d '{"refreshToken":"SEU_REFRESH_TOKEN"}'
 
-# Test device list (replace YOUR_TOKEN)
+# Lista de dispositivos (troque SEU_TOKEN)
 curl 'https://api.ppacontatto.com.br/devices' \
-  -H 'Authorization: Bearer YOUR_TOKEN'
+  -H 'Authorization: Bearer SEU_TOKEN'
 
-# Test device reports (replace YOUR_TOKEN and SERIAL)
+# Relatórios do dispositivo (troque SEU_TOKEN e SERIAL)
 curl 'https://api.ppacontatto.com.br/device/SERIAL/reports?page=0&total=10' \
-  -H 'Authorization: Bearer YOUR_TOKEN'
-
-# Test WebSocket connection (replace YOUR_TOKEN)
-# Note: For manual testing with curl, you need the full Socket.IO URL:
-curl 'wss://realtime.ppacontatto.com.br/socket.io/?auth=Bearer%20YOUR_TOKEN&EIO=4&transport=websocket' \
-  -H 'Host: realtime.ppacontatto.com.br:443' \
-  -H 'Upgrade: websocket' \
-  -H 'Connection: Upgrade'
-
-# The integration uses direct WebSocket connection and manually parses Socket.IO protocol
-# Connection format: wss://realtime.ppacontatto.com.br/socket.io/?auth=Bearer+TOKEN&EIO=4&transport=websocket
+  -H 'Authorization: Bearer SEU_TOKEN'
 ```
 
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## Contributing
-
-Contributions are welcome! Here's how you can help:
-
-1. **Fork** the repository
-2. **Create** a feature branch (`git checkout -b feature/amazing-feature`)
-3. **Commit** your changes (`git commit -m 'Add amazing feature'`)
-4. **Push** to the branch (`git push origin feature/amazing-feature`)
-5. **Open** a Pull Request
-
-### Development Setup
+### Gerando releases
 
 ```bash
-git clone https://github.com/tarikbc/ha-ppa-contatto.git
-cd ha-ppa-contatto
-```
-
-### Building Releases
-
-This project includes automated release scripts to ensure proper HACS compatibility:
-
-#### Using the Release Script
-
-```bash
-# Run the interactive release builder
+# Gerador interativo de release
 ./release.sh
 
-# Or run the Python script directly
+# Ou direto pelo Python
 python3 build_release.py
 ```
 
-The script will:
+O script mostra a versão atual, atualiza o `manifest.json`, gera o zip compatível com o HACS, cria commit e tag,
+e publica a release no GitHub com o zip anexado.
 
-1. **Show current version** and suggest next versions (patch/minor/major)
-2. **Update manifest.json** with the new version
-3. **Create HACS-compatible zip** with correct structure (no extra folder levels)
-4. **Git commit and tag** the release
-5. **Create GitHub release** with zip file attached
+> **Importante**: no zip, os arquivos da integração precisam ficar na raiz, não dentro de uma subpasta. O HACS
+> espera encontrá-los direto ao descompactar.
 
-#### Manual Release Process
+## Contribuindo
 
-If you prefer manual releases:
+1. Faça um **fork** do repositório
+2. **Crie** uma branch (`git checkout -b feature/minha-melhoria`)
+3. **Faça commit** das mudanças (`git commit -m 'Adiciona minha melhoria'`)
+4. **Envie** a branch (`git push origin feature/minha-melhoria`)
+5. **Abra** um Pull Request
 
-```bash
-# 1. Update version in manifest.json
-# 2. Create properly structured zip
-cd custom_components
-zip -r ../ppa_contatto.zip ppa_contatto/ -x "ppa_contatto/__pycache__/*" "ppa_contatto/.DS_Store"
+Bugs e sugestões deste fork: [Issues](https://github.com/halissonribeiro/ha-ppacontato/issues).
 
-# 3. Create git tag and release
-git add .
-git commit -m "Release vX.Y.Z"
-git tag vX.Y.Z
-git push origin main
-git push origin vX.Y.Z
+## Créditos
 
-# 4. Create GitHub release and upload zip file
-```
+- **Tarik Caramanico** ([@tarikbc](https://github.com/tarikbc)): autor original da integração e da engenharia
+  reversa da API PPA Contatto ([projeto original](https://github.com/tarikbc/ha-ppa-contatto)).
+- **Halisson Ribeiro** ([@halissonribeiro](https://github.com/halissonribeiro)): melhorias deste fork
+  (sensor online/offline, estado real do portão, abrir/fechar seguros, sensores de firmware e modelo).
 
-> **Important**: The zip structure must have integration files at the root, not inside a subfolder. HACS expects the files to be directly accessible when unzipped.
+## Licença
 
-## Support
+Este projeto está sob a licença MIT com restrição de uso definida pelo autor original. Veja o arquivo
+[LICENSE](LICENSE) para os detalhes.
 
-- **Issues**: Report bugs and request features on [GitHub Issues](https://github.com/tarikbc/ha-ppa-contatto/issues)
-- **Discussions**: Ask questions in [GitHub Discussions](https://github.com/tarikbc/ha-ppa-contatto/discussions)
+## Aviso
 
-## Disclaimer
-
-This integration is not officially supported by PPA Contatto. Use at your own risk.
-
-**Note to PPA Contatto**: If you're reading this, please consider providing API documentation. Your customers and the developer community would greatly appreciate it! 🙏
+Esta integração não é oficial nem tem suporte da PPA. Use por sua conta e risco.
 
 ---
 
-[commits-shield]: https://img.shields.io/github/commit-activity/y/tarikbc/ha-ppa-contatto.svg?style=for-the-badge
-[commits]: https://github.com/tarikbc/ha-ppa-contatto/commits/main
-[maintenance-shield]: https://img.shields.io/badge/maintainer-Tarik%20Caramanico%20%40tarikbc-blue.svg?style=for-the-badge
-[releases-shield]: https://img.shields.io/github/release/tarikbc/ha-ppa-contatto.svg?style=for-the-badge
-[releases]: https://github.com/tarikbc/ha-ppa-contatto/releases
-[user_profile]: https://github.com/tarikbc
+[commits-shield]: https://img.shields.io/github/commit-activity/y/halissonribeiro/ha-ppacontato.svg?style=for-the-badge
+[commits]: https://github.com/halissonribeiro/ha-ppacontato/commits/main
+[maintenance-shield]: https://img.shields.io/badge/mantenedor-Halisson%20Ribeiro%20%40halissonribeiro-blue.svg?style=for-the-badge
+[releases-shield]: https://img.shields.io/github/release/halissonribeiro/ha-ppacontato.svg?style=for-the-badge
+[releases]: https://github.com/halissonribeiro/ha-ppacontato/releases
+[user_profile]: https://github.com/halissonribeiro
